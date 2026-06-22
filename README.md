@@ -21,8 +21,8 @@
 
 ### Жёсткие правила
 1. **Никаких комментариев в коде** (требование команды).
-2. **PEP8** обязателен. Перед сдачей прогнать `flake8 app/ --max-line-length=99`.
-3. **Все файлы — в git**, после каждого модуля — `git commit && git push`.
+2. **PEP8** обязателен. Перед сдачей прогнать `black app/` (форматтер сам всё причешет).
+3. **Git — один итоговый коммит в самом конце** (`git add . && git commit -m "выполнено" && git push`). По ходу работы не коммитим. Детали — раздел 6.
 4. **UML — только в PlantUML**, рендер на planttext.com, экспорт PNG в `docs/uml/`.
 5. **Документация Модуля 5 — краткая**, цель — чтобы незнакомый эксперт за 5 минут запустил приложение и проверил функции.
 
@@ -51,7 +51,7 @@
 ```bash
 python -m venv venv
 venv\Scripts\activate
-pip install wxPython psycopg2-binary qrcode[pil] pyzbar opencv-python Pillow
+pip install wxPython psycopg2-binary qrcode[pil] pyzbar opencv-python Pillow black
 ```
 
 Сохранить в `requirements.txt`:
@@ -63,12 +63,15 @@ qrcode[pil]
 pyzbar
 opencv-python
 Pillow
+black
 ```
+
+> **`black`** — автоформаттер кода под PEP8. Перед сдачей запустить `black app/` — он сам выровняет отступы, кавычки и длину строк. Возможно, эксперт прогонит код через `black --check`, поэтому важно, чтобы форматирование уже было применено.
 
 Дополнительно:
 - PostgreSQL запущен локально. По умолчанию `postgres / 1933` (как в `laba_21.py`), либо изменить `CONN_STR` в `app/db.py`.
 - На Windows для `pyzbar` может понадобиться [vcredist](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist).
-- Создать git-репо и сделать первый пустой коммит **до** старта таймера.
+- Репозиторий получаем по инструкции экзамена (см. раздел 6 — «Git»). Никаких локальных `git init` делать не нужно.
 
 ---
 
@@ -80,7 +83,7 @@ Pillow
 | Модуль 2 — ядро приложения | 2 ч 15 мин | БД + авторизация + 3 экрана (водитель / менеджер / курьер) |
 | Модуль 3 — QR / CV | 1 ч | Генерация и распознавание QR, привязка к функциям |
 | Модуль 5 — документация | 25 мин | Протокол верификации + краткая инструкция |
-| Резерв / git push / печать | 35 мин | Финальная проверка, коммиты, печать |
+| Резерв / `black` / git push / печать | 35 мин | Финальная проверка, форматирование, один итоговый коммит, печать |
 
 Если на экзамене будет **Модуль 4 (ML)** — снять 20–25 мин с резерва и 10 мин с QR, сделать простейшую модель на `sklearn` с готовым CSV.
 
@@ -549,7 +552,6 @@ if __name__ == "__main__":
     main()
 ```
 
-> После модуля 2 — `git commit -m "module 2: core app" && git push`.
 
 ---
 
@@ -625,7 +627,6 @@ with wx.FileDialog(self, "Выбрать фото QR",
 
 Найти посылку по коду → открыть форму «Отметка выдачи» с предзаполненными полями.
 
-> После модуля 3 — `git commit -m "module 3: qr" && git push`.
 
 ---
 
@@ -681,21 +682,40 @@ with wx.FileDialog(self, "Выбрать фото QR",
 
 ---
 
-## 6. Git — после каждого модуля
+## 6. Git — один коммит в самом конце
+
+Коммитить по ходу работы **не нужно**. Достаточно одного push'а в самом конце экзамена.
+
+### Как получить репозиторий (по инструкции экзамена)
+
+На экзамене выдают **бумажку** с двумя вещами:
+1. Данные для подключения к PostgreSQL (host, login, password).
+2. Ссылку для клонирования git-репозитория (формата `https://<хост>/<кто-то>/<репо>.git` с логином/паролем внутри либо рядом).
+
+Действия:
+
+1. Открыть **VS Code** → `Ctrl+Shift+P` → **«Git: Clone»** (либо File → New Window → в стартовом экране кнопка «Clone Git Repository»).
+2. Вставить выданную ссылку, выбрать папку, куда клонировать.
+3. VS Code создаст папку с репозиторием — **все файлы проекта (код, `schema.sql`, `docs/`, `README.md`) кладём прямо туда**.
+
+### Финальный пуш (в конце экзамена)
+
+В терминале VS Code (`Ctrl+\`` или Terminal → New Terminal), находясь в папке репозитория:
 
 ```bash
-git add . && git commit -m "module 1: design (uml + requirements)"
-git push -u origin main
-
-git add . && git commit -m "module 2: db + auth + driver/manager/courier frames"
-git push
-
-git add . && git commit -m "module 3: qr generate + scan integration"
-git push
-
-git add . && git commit -m "module 5: verification + user manual"
+black app/
+git add .
+git commit -m "выполнено"
 git push
 ```
+
+> Если Git попросит логин/пароль — берём с той же бумажки.
+> Если будет ошибка `Author identity unknown` — выполнить один раз:
+> ```bash
+> git config user.email "you@example.com"
+> git config user.name "Your Name"
+> ```
+> и повторить `git commit`.
 
 ---
 
@@ -709,8 +729,9 @@ git push
 - [ ] При втором `failed` обновляется `ready_at`.
 - [ ] Печать вызывает **системный диалог** (`wx.html.HtmlEasyPrinting.PreviewText` → есть кнопка Print).
 - [ ] Без авторизации ни одно функциональное окно не открывается.
-- [ ] PEP8 (`flake8 --max-line-length=99`), импорты вверху, snake_case.
+- [ ] Прогнан `black app/` — форматирование под PEP8 применено.
 - [ ] **Никаких комментариев в коде.**
+- [ ] В самом конце: `git add . && git commit -m "выполнено" && git push` (один раз).
 - [ ] QR-файлы названы по `track_number`.
 - [ ] UML экспортирован из planttext.com и лежит в `docs/uml/*.png`, исходники — в `docs/uml/src/*.puml`.
 - [ ] README обновлён: учётки, команда запуска, путь к `schema.sql`.
